@@ -1,0 +1,29 @@
+---
+module: spotonify
+func_id: stay-signed-in
+---
+
+***conformance tests***
+
+# launch-again
+"One" is playing on "Kitchen", and the app is connected. After the app is closed and launched again, :LikedSongs: and the playback bar with "One" are displayed, and the device button shows "Kitchen". :SpotifyApp: is not asked for access again.
+
+# renew-on-launch
+The access token expires while the app is closed. After the app is launched, :LikedSongs: are displayed and no message is shown. Spotify receives exactly one request to renew :Session:.
+
+# renew-during-use
+"One" is playing on "Kitchen", which is chosen, and the access token expires. Tapping the pause button pauses "Kitchen", and no message is shown. Spotify receives exactly one request to renew :Session:.
+
+# launch-with-nothing-playing
+Nothing is playing, and :SpotifyApp: refuses connections. After the app is closed and launched again, :LikedSongs: are displayed, the device button shows "This iPhone", and no message is shown.
+
+# play-song-after-launch
+The app is launched as in launch-with-nothing-playing, and :SpotifyApp: then accepts connections. Tapping "Two" opens :SpotifyApp: with "Two", and the playback bar shows "Two" with a pause button.
+
+***acceptance tests***
+
+# renewal-refused
+The access token expires while the app is closed, and Spotify refuses to renew it. After the app is launched, "Connect Spotify" is displayed with the message "Your Spotify session expired. Connect again." After the app is closed and launched again, "Connect Spotify" is still displayed.
+
+# launch-without-internet
+Spotify is unreachable when the app is launched again. The message "Could not load your liked songs." and a "Retry" button are displayed. Spotify is then reachable, and tapping "Retry" displays :LikedSongs:. :SpotifyApp: is not asked for access again.

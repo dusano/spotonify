@@ -76,7 +76,7 @@ set -x
 xcodebuild test -project Spotonify.xcodeproj -scheme Spotonify \
   -destination "platform=iOS Simulator,id=$SIMULATOR_ID" \
   -derivedDataPath "$ROOT/.derived" -clonedSourcePackagesDirPath "$PACKAGES_DIR" -packageCachePath "$ROOT/.package-cache" \
-  CODE_SIGNING_ALLOWED=NO
+  CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM=
 TEST_EXIT=$?
 { set +x; } 2>/dev/null
 echo "Summary: xcodebuild test exited with $TEST_EXIT (source $SOURCE_FOLDER, simulator $SIMULATOR_ID)"

@@ -1,10 +1,14 @@
 # Test server
 
-A server that stands in for Spotify. Its base URL looks like `http://127.0.0.1:8080`.
+A server that stands in for Spotify. Its base URL looks like `http://127.0.0.1:8080/6F1C`, with a path that is different for each test. All paths below follow it.
 
 ## Web API
 
 Paths under `/v1` behave like the same paths under `https://api.spotify.com/v1`.
+
+## Renewal
+
+`/api/token` behaves like `https://accounts.spotify.com/api/token`.
 
 ## Spotify app
 
@@ -23,7 +27,7 @@ Paths under `/app` stand in for the Spotify app on this iPhone. Every request is
 
 | Status | Meaning |
 |---|---|
-| 200 with `{"access_token": "token"}` | Access is granted |
+| 200 with `{"access_token": "token", "refresh_token": "refresh"}` | Access is granted. `refresh_token` is left out if the request names a song |
 | 403 | The user refused access |
 | Any other | The Spotify app is not installed |
 

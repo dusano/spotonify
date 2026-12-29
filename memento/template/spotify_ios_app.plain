@@ -13,8 +13,9 @@ description: What iPhone apps that control Spotify have in common.
   - Title (required)
   - Artist names (required), joined with ", " for display
 
-- :Session: is the access granted by the :User:. It is held in memory only and starts absent.
+- :Session: is the access granted by the :User:. It starts absent and is kept when the app is closed.
   - Access token (required)
+  - Refresh token (required), used to renew the access token
 
 - :PlaybackConnection: is the live link used to control :SpotifyApp:. It is either connected or disconnected.
 
@@ -49,7 +50,16 @@ description: What iPhone apps that control Spotify have in common.
 - :PlaybackConnection: uses `SPTAppRemote`, behind a protocol so that :UnitTests: can replace it.
   - Access is asked for with `SPTSessionManager` and its option `clientOnly`, without `playURI` and without a token swap URL, so that no music starts.
   - Access is asked for with `authorizeAndPlayURI` only if a :Song: has to play.
+  - `authorizeAndPlayURI` returns no refresh token, so :Session: keeps the one it has.
   - `SPTAppRemote` is called on the main thread only.
+
+- :Session: is stored in the Keychain, on this iPhone only and readable after the first unlock.
+  - In debug builds, it is stored separately for each URL of :TestServer:.
+
+- :Session: is renewed with `POST https://accounts.spotify.com/api/token`, behind a protocol so that :UnitTests: can replace it.
+  - The form fields are `grant_type=refresh_token`, `refresh_token` and `client_id`.
+  - The response holds `access_token` and, if the refresh token changes, a new `refresh_token`.
+  - Status 400 or 401 means that Spotify refuses the renewal.
 
 - Another :Device: is controlled through the Spotify Web API at `https://api.spotify.com/v1`, with the access token as a bearer token, behind a protocol so that :UnitTests: can replace it.
   - `GET /me/player/devices` lists `devices[]` with `id`, `name`, `type`, `is_restricted`, `supports_volume` and `volume_percent`. A device with a null `id` or a true `is_restricted` does not accept commands. A false `supports_volume` or a null `volume_percent` means the volume cannot be changed.
@@ -65,11 +75,11 @@ description: What iPhone apps that control Spotify have in common.
 
 - One main-actor observable model holds all app state. Views hold no logic.
 
-- The access token is never logged.
+- The tokens of :Session: are never logged.
 
 - :UnitTests: use XCTest, replace :PlaybackConnection: and the network with fakes, and never access the network.
 
-- In debug builds, if the environment variable `SPOTIFY_TEST_SERVER` holds a base URL, :TestServer: at that URL replaces the Spotify Web API and `SPTAppRemote`. Release builds contain none of this.
+- In debug builds, if the environment variable `SPOTIFY_TEST_SERVER` holds a base URL, :TestServer: at that URL replaces the Spotify Web API, the renewal of :Session:, and the Spotify SDK. Release builds contain none of this.
 
 ***test reqs***
 
@@ -79,8 +89,9 @@ description: What iPhone apps that control Spotify have in common.
 - :ConformanceTests: use the app only through its screen and through the requests it sends.
 
 - :ConformanceTests: run :TestServer: inside the test process on `127.0.0.1`, and pass its URL to the app in `SPOTIFY_TEST_SERVER`.
-  - Each test starts its own server and launches the app again.
+  - Each test starts its own server, with a URL that no other test uses, and launches the app again.
   - The server records every request, and keeps the devices, the volume of each, the active device, if any, and the loaded song.
   - A test can make the server refuse access, act as if :SpotifyApp: is not installed, or refuse connections to it.
   - A test can make the server carry out and answer volume requests with a delay.
+  - A test can make the access token expire, and make the server refuse renewals or be unreachable.
   - The tests never access the internet.

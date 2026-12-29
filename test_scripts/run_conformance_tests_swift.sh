@@ -76,7 +76,7 @@ set -x
 xcodebuild build -project app/Spotonify.xcodeproj -scheme Spotonify -configuration Debug \
   -destination "$DESTINATION" -derivedDataPath "$ROOT/.derived-app" \
   -clonedSourcePackagesDirPath "$PACKAGES_DIR" -packageCachePath "$ROOT/.package-cache" \
-  CODE_SIGNING_ALLOWED=NO SPOTIFY_CLIENT_ID=conformance > app-build.log 2>&1 &
+  CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM= SPOTIFY_CLIENT_ID=conformance > app-build.log 2>&1 &
 APP_BUILD=$!
 xcodebuild build-for-testing -project tests/SpotonifyConformanceTests.xcodeproj \
   -scheme SpotonifyConformanceTests -destination "$DESTINATION" \

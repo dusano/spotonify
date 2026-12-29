@@ -123,3 +123,12 @@ After "Connect Spotify" is approved, and whenever the :User: returns to the app 
 - "Spotify disconnected. Tap a song to reconnect." is shown only after the answer, and only if :ChosenDevice: is then this iPhone.
 - After a :Song: was tapped to reconnect, the app does not ask, and this iPhone stays :ChosenDevice:.
 - If the response status is 401, the app behaves as in list-liked-songs.
+
+# stay-signed-in
+If :Session: is present on launch, :SongsScreen: is displayed at once and :SpotifyApp: is not opened. :PlaybackConnection: connects, and the app asks for the current playback as in start-with-current-playback.
+- If a response status is 401, :Session: is renewed and the request is repeated once. The :User: sees no message.
+- Requests that fail with 401 at the same time share one renewal.
+- After a renewal, :PlaybackConnection: connects again if it is disconnected.
+- Only if Spotify refuses the renewal, or answers the repeated request with 401, the app behaves as on status 401 in list-liked-songs.
+- If the renewal fails for any other reason, :Session: stays and the request counts as failed.
+- Until :PlaybackConnection: has connected for the first time since launch, a failed connection shows "Spotify disconnected. Tap a song to reconnect." only if this iPhone is playing.
