@@ -1,0 +1,10 @@
+---
+module: spotonify
+func_id: show-connect-screen
+---
+
+***conformance tests***
+
+> add conformance test scenarios here
+
+***acceptance tests***

@@ -1,0 +1,26 @@
+---
+module: spotonify
+func_id: choose-device
+---
+
+***conformance tests***
+
+# list-devices
+Spotify lists the smartphone "My iPhone", the speaker "Kitchen" and the restricted TV "Living room". The device button shows "This iPhone". Tapping it opens a list with "This iPhone", "Kitchen" and "Living room", in that order.
+- "This iPhone" is marked as chosen.
+- "Living room" is disabled.
+- "My iPhone" is not in the list.
+
+# move-music-to-device
+"One" is playing on this iPhone. Choosing "Kitchen" closes the list and Spotify receives one request to move playback, naming "Kitchen". The device button shows "Kitchen" and the playback bar shows "One" with a pause button.
+
+# keep-music-paused-when-moving
+"One" is paused on this iPhone. After choosing "Kitchen", the playback bar shows "One" with a play button, and Spotify receives no request to play.
+
+# return-to-this-iphone
+After choosing "Kitchen" and then "This iPhone", the last request to move playback names "My iPhone" and the device button shows "This iPhone".
+
+# list-several-smartphones-by-name
+Spotify lists the smartphones "My iPhone" and "Old phone". The list shows "My iPhone" and "Old phone", and does not show "This iPhone".
+
+***acceptance tests***

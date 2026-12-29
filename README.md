@@ -41,4 +41,7 @@ Select your iPhone and press Run.
 
 ```
 test_scripts/run_unittests_swift.sh dist
+test_scripts/run_conformance_tests_swift.sh dist plain_module/tests
 ```
+
+The conformance tests use the app in a simulator, with a fake server in place of Spotify. They are generated from the scenarios in [memento/tests](memento/tests).

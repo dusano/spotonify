@@ -1,0 +1,10 @@
+---
+module: spotonify
+func_id: list-liked-songs
+---
+
+***conformance tests***
+
+> add conformance test scenarios here
+
+***acceptance tests***

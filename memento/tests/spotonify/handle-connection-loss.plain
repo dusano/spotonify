@@ -1,0 +1,10 @@
+---
+module: spotonify
+func_id: handle-connection-loss
+---
+
+***conformance tests***
+
+> add conformance test scenarios here
+
+***acceptance tests***

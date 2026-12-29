@@ -1,0 +1,10 @@
+---
+module: spotonify
+func_id: connect-spotify
+---
+
+***conformance tests***
+
+> add conformance test scenarios here
+
+***acceptance tests***
