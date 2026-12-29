@@ -102,6 +102,7 @@ description: Minimal iPhone app that plays a liked song on this iPhone or on ano
 - :ConformanceTests: run :TestServer: inside the test process on `127.0.0.1`, and pass its URL to the app in `SPOTIFY_TEST_SERVER`.
   - Each test starts its own server and launches the app again.
   - The server records every request, and keeps the devices, the volume of each, the active device and the loaded song.
+  - A test can make the server refuse connections to :SpotifyApp:.
   - The tests never access the internet.
 
 - :ConformanceTests: are executed via the run script [../test_scripts/run_conformance_tests_swift.sh](../test_scripts/run_conformance_tests_swift.sh).

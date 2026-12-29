@@ -5,6 +5,25 @@ func_id: handle-connection-loss
 
 ***conformance tests***
 
-> add conformance test scenarios here
+# reconnect-on-return
+"One" is playing on this iPhone. The :User: leaves the app, "Two" is loaded in :SpotifyApp:, and the :User: returns. The app connects to :SpotifyApp: once more and the playback bar shows "Two".
+
+# show-message-when-connecting-fails
+"One" is playing on this iPhone. The :User: leaves the app and returns while :SpotifyApp: refuses connections. The playback bar is hidden and the message "Spotify disconnected. Tap a song to reconnect." is shown.
+
+# clear-message-on-reconnect
+Connecting has failed as in show-message-when-connecting-fails. :SpotifyApp: then accepts connections, and the :User: leaves the app and returns. The message is gone and the playback bar shows "One".
+
+# reconnect-by-tapping-song
+Connecting has failed as in show-message-when-connecting-fails. :SpotifyApp: then accepts connections, and the :User: taps "Two". :SpotifyApp: is opened with "Two" and the app connects again. The message is gone, the playback bar shows "Two" with a pause button, and :LikedSongs: are displayed.
+
+# keep-device-while-disconnected
+"One" is playing on "Kitchen". The :User: leaves the app and returns while :SpotifyApp: refuses connections. The device button still shows "Kitchen", the playback bar still shows "One", and no message is shown. Tapping the pause button pauses "Kitchen".
+
+# return-to-this-iphone-while-disconnected
+"One" is playing on "Kitchen", and connecting to :SpotifyApp: has failed as in keep-device-while-disconnected. After choosing "This iPhone", the playback bar is hidden and the message "Spotify disconnected. Tap a song to reconnect." is shown.
+
+# no-connection-before-approval
+On :ConnectScreen:, the :User: leaves the app and returns. The app sends :SpotifyApp: nothing and :ConnectScreen: is still displayed.
 
 ***acceptance tests***
