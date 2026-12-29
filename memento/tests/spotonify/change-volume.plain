@@ -20,10 +20,25 @@ Dragging the slider to about 80%, 30%, 60%, 20% and 70% of its length, with more
 # follow-volume-changed-elsewhere
 After the slider is dragged to about 80% of its length, the volume of "Kitchen" is set to 4 on the device itself. Within 10 seconds the slider is at 20% of its length.
 
+# step-up
+The volume of "Kitchen" is 4. Tapping "Volume up" once sends Spotify exactly one volume request, for "Kitchen", with the value 6. The slider is at the position of 6.
+
+# step-down
+The volume of "Kitchen" is 4. Tapping "Volume down" once sends Spotify exactly one volume request, for "Kitchen", with the value 2. The slider is at the position of 2.
+
+# stop-at-lowest-volume
+The volume of "Kitchen" is 1. Tapping "Volume down" sends the value 0, and "Volume down" is then disabled. Tapping "Volume up" sends the value 1, and "Volume down" is enabled again.
+
+# stop-at-highest-volume
+The volume of "Kitchen" is 99. Tapping "Volume up" sends the value 100, and "Volume up" is then disabled.
+
+# combine-quick-taps
+The volume of "Kitchen" is 4, and Spotify answers volume requests after 6 seconds. Tapping "Volume up" five times in a row moves the slider to the position of 20 before the first answer. Spotify receives exactly two volume requests, with the values 6 and 20, and the slider stays at the position of 20.
+
 # hide-slider-on-this-iphone
-After choosing "Kitchen" and then "This iPhone", no slider is displayed.
+After choosing "Kitchen" and then "This iPhone", neither the slider nor the volume buttons are displayed.
 
 # hide-slider-for-fixed-volume
-The volume of "Kitchen" cannot be changed. After choosing "Kitchen", no slider is displayed.
+The volume of "Kitchen" cannot be changed. After choosing "Kitchen", neither the slider nor the volume buttons are displayed.
 
 ***acceptance tests***

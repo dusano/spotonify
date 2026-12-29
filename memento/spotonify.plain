@@ -103,6 +103,7 @@ description: Minimal iPhone app that plays a liked song on this iPhone or on ano
   - Each test starts its own server and launches the app again.
   - The server records every request, and keeps the devices, the volume of each, the active device and the loaded song.
   - A test can make the server refuse connections to :SpotifyApp:.
+  - A test can make the server carry out and answer volume requests with a delay.
   - The tests never access the internet.
 
 - :ConformanceTests: are executed via the run script [../test_scripts/run_conformance_tests_swift.sh](../test_scripts/run_conformance_tests_swift.sh).
@@ -157,12 +158,15 @@ A bar at the bottom of :SongsScreen: displays the title and artist of :NowPlayin
 - If Spotify rejects a pause or resume, :MessageBanner: shows "Spotify did not respond." If the :Device: is not available or a response status is 401, the app behaves as in choose-device.
 
 # change-volume
-A slider between the playback bar and the :ChosenDevice: button displays and sets the volume of :ChosenDevice:. It is hidden if :ChosenDevice: is this iPhone or its volume cannot be changed.
+A slider between the playback bar and the :ChosenDevice: button displays and sets the volume of :ChosenDevice:. At its left end is a "Volume down" button with a speaker icon, and at its right end a "Volume up" button with an icon of a speaker with sound waves. The slider and the buttons are hidden if :ChosenDevice: is this iPhone or its volume cannot be changed.
 - The volume in percent is 100 times the square of the slider position, rounded to a whole percent. The position runs from 0 at the left end to 1 at the right end, so a volume of 25 is in the middle.
 - The volume is sent once, when the :User: releases the slider.
-- The slider is refreshed together with the playback bar, but does not move while the :User: drags it.
+- Tapping a button moves the slider by 1/20 of its length from the position of the current volume, limited to the ends of the slider. The volume changes by at least 1 percent.
+- "Volume down" is disabled at 0 percent and "Volume up" at 100 percent.
+- The slider moves on every tap. While Spotify has not yet answered a volume request, no other is sent. After a successful answer, only the latest volume is sent, if it differs from the one just accepted.
+- The slider is refreshed together with the playback bar, but does not move while the :User: drags it or a volume request is unanswered.
 - If playback has moved to a different device or nothing is playing, the slider keeps the last known volume.
-- If the change fails, the slider returns to the previous volume and :MessageBanner: shows "Could not change the volume." The next successful change clears that message.
+- If the change fails, the slider returns to the last volume known before the failed request and :MessageBanner: shows "Could not change the volume." The next successful change clears that message.
 - If the :Device: is not available or the response status is 401, the app behaves as in choose-device.
 
 # handle-connection-loss
