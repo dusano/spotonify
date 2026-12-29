@@ -102,7 +102,8 @@ description: Minimal iPhone app that plays a liked song on this iPhone or on ano
 - :ConformanceTests: run :TestServer: inside the test process on `127.0.0.1`, and pass its URL to the app in `SPOTIFY_TEST_SERVER`.
   - Each test starts its own server and launches the app again.
   - The server records every request, and keeps the devices, the volume of each, the active device and the loaded song.
-  - A test can make the server refuse connections to :SpotifyApp:.
+  - A test can make the server refuse access, act as if :SpotifyApp: is not installed, or refuse connections to it.
+  - A test can choose :LikedSongs:, and make the server answer the request for them with a delay or an error status.
   - A test can make the server carry out and answer volume requests with a delay.
   - The tests never access the internet.
 

@@ -5,6 +5,22 @@ func_id: list-liked-songs
 
 ***conformance tests***
 
-> add conformance test scenarios here
+# show-songs
+Spotify returns "Zebra" by "First Artist" and "Second Artist", then "Apple" by "Third Artist", then "Mango" by "First Artist". After connecting, the app asks Spotify for 50 songs once, with the access token it was given. The songs are displayed in the order "Zebra", "Apple", "Mango", and the artists of "Zebra" as "First Artist, Second Artist".
+
+# show-progress
+Spotify returns the songs after 5 seconds. After connecting, a progress indicator is displayed. When the songs are displayed, it is gone.
+
+# show-empty-list
+Spotify returns no songs. After connecting, "No liked songs yet." is displayed.
 
 ***acceptance tests***
+
+# session-expired
+Spotify answers the request for the songs with status 401. After connecting, "Connect Spotify" is displayed again with the message "Your Spotify session expired. Connect again."
+
+# library-refused
+Spotify answers the request for the songs with status 403. After connecting, the message "Spotify refused access to your library." and a "Retry" button are displayed.
+
+# retry-after-failure
+Spotify answers the request for the songs with status 500. After connecting, the message "Could not load your liked songs." and a "Retry" button are displayed. Spotify then returns the songs. Tapping "Retry" displays them, and "Retry" is gone.

@@ -5,6 +5,7 @@ func_id: show-connect-screen
 
 ***conformance tests***
 
-> add conformance test scenarios here
+# show-connect-screen
+On launch, "Spotonify" and an enabled "Connect Spotify" button are displayed, and no message is shown.
 
 ***acceptance tests***

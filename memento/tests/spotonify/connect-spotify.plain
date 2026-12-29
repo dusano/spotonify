@@ -5,6 +5,16 @@ func_id: connect-spotify
 
 ***conformance tests***
 
-> add conformance test scenarios here
+# connect
+"One" is loaded in :SpotifyApp:. Tapping "Connect Spotify" asks :SpotifyApp: for access once, without naming a song. After approval, the app connects to :SpotifyApp:, and :SongsScreen: displays :LikedSongs: and the playback bar with "One".
 
 ***acceptance tests***
+
+# refuse-access
+The :User: taps "Connect Spotify" and refuses access. "Connect Spotify" is still displayed and the message "Spotify did not grant access." is shown.
+
+# connect-after-refusal
+The :User: refuses access, taps "Connect Spotify" again and approves. :SongsScreen: displays :LikedSongs:.
+
+# spotify-not-installed
+:SpotifyApp: is not installed. After tapping "Connect Spotify", the button is still displayed and the message "Install the Spotify app to continue." is shown.
