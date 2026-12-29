@@ -1,0 +1,105 @@
+---
+description: Minimal iPhone app that plays a liked song through the Spotify app.
+---
+
+***definitions***
+
+- :User: is a person with a Spotify Premium account.
+
+- :SpotifyApp: is the official Spotify app installed on the same iPhone. It plays all audio.
+
+- :Song: is a Spotify track.
+  - URI (required)
+  - Title (required)
+  - Artist names (required), joined with ", " for display
+
+- :LikedSongs: is the list of the 50 :Song: items most recently saved to the library of the :User:, newest first.
+
+- :Session: is the access granted by the :User:. It is held in memory only and starts absent.
+  - Access token (required)
+
+- :PlaybackConnection: is the live link used to control :SpotifyApp:. It is either connected or disconnected.
+
+- :NowPlaying: is the :Song: loaded in :SpotifyApp: and whether it is paused.
+
+- :ConnectScreen: is the screen shown while :Session: is absent.
+
+- :SongsScreen: is the screen shown while :Session: is present.
+
+- :MessageBanner: is a single line of text at the top of the current screen. A new message replaces the old one.
+
+***implementation reqs***
+
+- :Implementation: should be in Swift, in Swift 5 language mode, with SwiftUI and a minimum deployment target of iOS 17.0.
+
+- :Implementation: is an Xcode project `Spotonify.xcodeproj` with an iPhone-only app target `Spotonify`, a unit test target `SpotonifyTests`, and a shared scheme `Spotonify` that runs the tests.
+  - The project file is written by hand with file-system-synchronized folders. No project generator is used.
+  - The bundle identifier is `com.dusano.spotonify`.
+
+- :Implementation: uses the Swift package `https://github.com/spotify/ios-sdk` at exact version 5.0.1, product `SpotifyiOS`, and no other dependency.
+  - The app target links with `-ObjC`.
+
+- `Config.xcconfig` holds `SPOTIFY_CLIENT_ID`, which reaches the app through Info.plist.
+  - The value is the placeholder `YOUR_SPOTIFY_CLIENT_ID`, which counts as no client ID.
+
+- `Config.xcconfig` sets `DEVELOPMENT_TEAM` to an empty value, with automatic signing.
+
+- `Config.xcconfig` ends with `#include? "../Local.xcconfig"`, which overrides both values.
+  - `Local.xcconfig` is written by the developer and is never generated.
+
+- The authorization redirect URI is `spotonify://callback`.
+  - Info.plist registers the URL scheme `spotonify` and lists `spotify` in `LSApplicationQueriesSchemes`.
+
+- :PlaybackConnection: uses `SPTAppRemote`, behind a protocol so that :UnitTests: can replace it.
+  - Authorization uses `authorizeAndPlayURI` with the additional scope `user-library-read`.
+  - `SPTAppRemote` is called on the main thread only.
+
+- :LikedSongs: are read from `GET https://api.spotify.com/v1/me/tracks?limit=50` with the access token as a bearer token, behind a protocol so that :UnitTests: can replace it.
+  - Each entry of `items` holds the song in `track`, with `uri`, `name` and `artists[].name`. An entry whose `track` is null is skipped.
+
+- One main-actor observable model holds all app state. Views hold no logic.
+
+- The access token is never logged.
+
+- :UnitTests: use XCTest, replace :PlaybackConnection: and the network with fakes, and never access the network.
+
+- :UnitTests: are executed via the run script [../test_scripts/run_unittests_swift.sh](../test_scripts/run_unittests_swift.sh).
+
+***functional specs***
+
+# show-connect-screen
+:ConnectScreen: is displayed on launch, with the app name "Spotonify" and a "Connect Spotify" button.
+- If no Spotify client ID is configured, the button is disabled and :MessageBanner: shows "Add your Spotify client ID to Local.xcconfig."
+
+# connect-spotify
+A :User: can tap "Connect Spotify" to approve access in :SpotifyApp:.
+- :SpotifyApp: opens, resumes its last song, and returns to the app after approval.
+- On approval, :Session: is created, :PlaybackConnection: connects, and :SongsScreen: is displayed.
+- If :SpotifyApp: is not installed, :MessageBanner: shows "Install the Spotify app to continue."
+- If access is refused, :ConnectScreen: stays and :MessageBanner: shows "Spotify did not grant access."
+
+# list-liked-songs
+:SongsScreen: loads :LikedSongs: when it first appears and displays the title and artist names of each :Song:.
+- A progress indicator is displayed while loading.
+- An empty list displays "No liked songs yet."
+- If the response status is 401, :Session: is removed, :PlaybackConnection: disconnects, and :MessageBanner: on :ConnectScreen: shows "Your Spotify session expired. Connect again."
+- If the response status is 403, :MessageBanner: shows "Spotify refused access to your library." and a "Retry" button is displayed.
+- On any other failure, :MessageBanner: shows "Could not load your liked songs." and a "Retry" button is displayed.
+- "Retry" loads :LikedSongs: again.
+
+# play-song
+A :User: can tap a :Song: in :LikedSongs: to play it from the start in :SpotifyApp:.
+- If :PlaybackConnection: is disconnected, :SpotifyApp: opens, plays the :Song:, and returns to the app with a new :Session:, and :PlaybackConnection: connects again. :LikedSongs: stay displayed.
+- If :SpotifyApp: rejects the :Song:, :MessageBanner: shows "Could not play" followed by the title in quotes and a full stop.
+- Tapping a :Song: clears :MessageBanner:.
+
+# show-playback-bar
+A bar at the bottom of :SongsScreen: displays the title and artist of :NowPlaying: and a play/pause button while :PlaybackConnection: is connected.
+- The button pauses a playing :Song: and resumes a paused one.
+- The bar follows changes made in :SpotifyApp: itself.
+- If :SpotifyApp: rejects a pause or resume, :MessageBanner: shows "Spotify did not respond."
+
+# handle-connection-loss
+:PlaybackConnection: disconnects when the app enters the background, and connects again when the app becomes active if :Session: is present.
+- If connecting fails, or the connection drops while the app is active, the playback bar is hidden and :MessageBanner: shows "Spotify disconnected. Tap a song to reconnect."
+- Connecting successfully clears that message.
