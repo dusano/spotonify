@@ -1,0 +1,29 @@
+---
+module: spotonify
+func_id: start-with-current-playback
+---
+
+***conformance tests***
+
+# start-with-playing-device
+"One" is playing on "Kitchen" at volume 25. After connecting, the device button shows "Kitchen", the playback bar shows "One" with a pause button, and the slider is in the middle. The app sends no request to play, pause or move playback.
+
+# start-with-paused-device
+"One" is paused on "Kitchen". After connecting, the device button shows "Kitchen" and the playback bar shows "One" with a play button.
+
+# start-with-this-iphone
+"One" is paused on this iPhone, and "Kitchen" is listed. After connecting, the device button shows "This iPhone", the playback bar shows "One" with a play button, and no slider is displayed.
+
+# start-with-nothing-playing
+Nothing is playing, and "Kitchen" is listed. After connecting, the device button shows "This iPhone", no slider is displayed, and no message is shown.
+
+# control-device-found-at-start
+"One" is playing on "Kitchen" when the app connects. Tapping the pause button pauses "Kitchen", and tapping "Two" plays it on "Kitchen".
+
+# follow-music-on-return
+"One" is playing on "Kitchen", which is chosen. The :User: leaves the app, "Two" is played on "Office" at volume 49, and the :User: returns. The device button shows "Office", the playback bar shows "Two" with a pause button, and the slider is at 70% of its length.
+
+# keep-device-if-nothing-is-playing-on-return
+"Kitchen" is chosen. The :User: leaves the app, playback ends, and the :User: returns. The device button still shows "Kitchen", and the playback bar is hidden.
+
+***acceptance tests***

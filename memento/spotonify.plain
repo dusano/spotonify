@@ -26,7 +26,7 @@ description: Minimal iPhone app that plays a liked song on this iPhone or on ano
 - The authorization redirect URI is `spotonify://callback`.
   - Info.plist registers the URL scheme `spotonify`.
 
-- :PlaybackConnection: asks for the additional scopes `user-library-read`, `user-read-playback-state` and `user-modify-playback-state`.
+- :PlaybackConnection: asks for the scopes `app-remote-control`, `user-library-read`, `user-read-playback-state` and `user-modify-playback-state`.
   - It controls playback only while :ChosenDevice: is this iPhone.
 
 - :LikedSongs: are read from `GET https://api.spotify.com/v1/me/tracks?limit=50` with the access token as a bearer token, behind a protocol so that :UnitTests: can replace it.
@@ -53,7 +53,7 @@ description: Minimal iPhone app that plays a liked song on this iPhone or on ano
 
 # connect-spotify
 A :User: can tap "Connect Spotify" to approve access in :SpotifyApp:.
-- :SpotifyApp: opens, resumes its last song, and returns to the app after approval.
+- :SpotifyApp: opens without starting or stopping music, and returns to the app after approval.
 - On approval, :Session: is created, :PlaybackConnection: connects, and :SongsScreen: is displayed.
 - If :SpotifyApp: is not installed, :MessageBanner: shows "Install the Spotify app to continue."
 - If access is refused, :ConnectScreen: stays and :MessageBanner: shows "Spotify did not grant access."
@@ -111,3 +111,15 @@ A slider between the playback bar and the :ChosenDevice: button displays and set
 - While :ChosenDevice: is another :Device:, a failed or dropped connection changes nothing on the screen.
 - Otherwise, if connecting fails, or the connection drops while the app is active, the playback bar is hidden and :MessageBanner: shows "Spotify disconnected. Tap a song to reconnect."
 - Connecting successfully clears that message.
+
+# start-with-current-playback
+After "Connect Spotify" is approved, and whenever the :User: returns to the app while :Session: is present, the app asks Spotify what is playing and on which :Device:.
+- If a :Device: other than this iPhone is playing or paused, it becomes :ChosenDevice:, and the playback bar and the volume slider show its :Song:, whether it is paused, and its volume.
+- If this iPhone is playing or paused, it becomes :ChosenDevice:.
+- If several smartphones are listed and one of them is playing or paused, it becomes :ChosenDevice: under its own name.
+- If nothing is playing, the request fails, or the :Device: does not accept commands, :ChosenDevice: does not change.
+- Playback is not moved, started or paused.
+- Until Spotify has answered, a progress indicator is displayed in place of the playback bar, the volume slider and the :ChosenDevice: button. A :Song: tapped meanwhile is played after the answer.
+- "Spotify disconnected. Tap a song to reconnect." is shown only after the answer, and only if :ChosenDevice: is then this iPhone.
+- After a :Song: was tapped to reconnect, the app does not ask, and this iPhone stays :ChosenDevice:.
+- If the response status is 401, the app behaves as in list-liked-songs.

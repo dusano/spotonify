@@ -12,6 +12,7 @@ Paths under `/app` stand in for the Spotify app on this iPhone. Every request is
 
 | Request | Stands for |
 |---|---|
+| `/app/authorize` | Opening the Spotify app to ask for access, without starting music |
 | `/app/authorize?uri=<uri>` | Opening the Spotify app to ask for access and play the song |
 | `/app/connect` | Connecting to the Spotify app |
 | `/app/play?uri=<uri>` | Playing a song |

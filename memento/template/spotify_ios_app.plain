@@ -47,7 +47,8 @@ description: What iPhone apps that control Spotify have in common.
 - Info.plist lists `spotify` in `LSApplicationQueriesSchemes`.
 
 - :PlaybackConnection: uses `SPTAppRemote`, behind a protocol so that :UnitTests: can replace it.
-  - Authorization uses `authorizeAndPlayURI`.
+  - Access is asked for with `SPTSessionManager` and its option `clientOnly`, without `playURI` and without a token swap URL, so that no music starts.
+  - Access is asked for with `authorizeAndPlayURI` only if a :Song: has to play.
   - `SPTAppRemote` is called on the main thread only.
 
 - Another :Device: is controlled through the Spotify Web API at `https://api.spotify.com/v1`, with the access token as a bearer token, behind a protocol so that :UnitTests: can replace it.
@@ -79,7 +80,7 @@ description: What iPhone apps that control Spotify have in common.
 
 - :ConformanceTests: run :TestServer: inside the test process on `127.0.0.1`, and pass its URL to the app in `SPOTIFY_TEST_SERVER`.
   - Each test starts its own server and launches the app again.
-  - The server records every request, and keeps the devices, the volume of each, the active device and the loaded song.
+  - The server records every request, and keeps the devices, the volume of each, the active device, if any, and the loaded song.
   - A test can make the server refuse access, act as if :SpotifyApp: is not installed, or refuse connections to it.
   - A test can make the server carry out and answer volume requests with a delay.
   - The tests never access the internet.
