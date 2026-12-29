@@ -1,29 +1,12 @@
 ---
+imports:
+  - spotify_ios_app
 description: Minimal iPhone app that plays a liked song on this iPhone or on another Spotify device.
 ---
 
 ***definitions***
 
-- :User: is a person with a Spotify Premium account.
-
-- :SpotifyApp: is the official Spotify app installed on the same iPhone. It plays all audio on this iPhone.
-
-- :Song: is a Spotify track.
-  - URI (required)
-  - Title (required)
-  - Artist names (required), joined with ", " for display
-
 - :LikedSongs: is the list of the 50 :Song: items most recently saved to the library of the :User:, newest first.
-
-- :Session: is the access granted by the :User:. It is held in memory only and starts absent.
-  - Access token (required)
-
-- :PlaybackConnection: is the live link used to control :SpotifyApp:. It is either connected or disconnected.
-
-- :Device: is something Spotify can play on. It is either this iPhone, named "This iPhone", or another device that Spotify lists for the :User:.
-  - ID (required to accept commands)
-  - Name (required)
-  - Volume from 0 to 100 (absent if it cannot be changed)
 
 - :ChosenDevice: is the :Device: that plays music. It is this iPhone at launch and whenever :Session: is removed, and is held in memory only.
 
@@ -35,77 +18,30 @@ description: Minimal iPhone app that plays a liked song on this iPhone or on ano
 
 - :MessageBanner: is a single line of text at the top of the current screen. A new message replaces the old one.
 
-- :TestServer: is a server that stands in for Spotify in :ConformanceTests:.
-  - It is described in [resources/test_server.md](resources/test_server.md).
-
 ***implementation reqs***
 
-- :Implementation: should be in Swift, in Swift 5 language mode, with SwiftUI and a minimum deployment target of iOS 17.0.
-
-- :Implementation: is an Xcode project `Spotonify.xcodeproj` with an iPhone-only app target `Spotonify`, a unit test target `SpotonifyTests`, and a shared scheme `Spotonify` that runs the tests.
-  - The project file is written by hand with file-system-synchronized folders. No project generator is used.
+- The Xcode project is `Spotonify.xcodeproj`, with the app target `Spotonify`, the unit test target `SpotonifyTests` and the shared scheme `Spotonify`.
   - The bundle identifier is `com.dusano.spotonify`.
 
-- :Implementation: uses the Swift package `https://github.com/spotify/ios-sdk` at exact version 5.0.1, product `SpotifyiOS`, and no other dependency.
-  - The app target links with `-ObjC`.
-
-- `Config.xcconfig` holds `SPOTIFY_CLIENT_ID`, which reaches the app through Info.plist.
-  - The value is the placeholder `YOUR_SPOTIFY_CLIENT_ID`, which counts as no client ID.
-
-- `Config.xcconfig` sets `DEVELOPMENT_TEAM` to an empty value, with automatic signing.
-
-- `Config.xcconfig` ends with `#include? "../Local.xcconfig"`, which overrides both values.
-  - `Local.xcconfig` is written by the developer and is never generated.
-
 - The authorization redirect URI is `spotonify://callback`.
-  - Info.plist registers the URL scheme `spotonify` and lists `spotify` in `LSApplicationQueriesSchemes`.
+  - Info.plist registers the URL scheme `spotonify`.
 
-- :PlaybackConnection: uses `SPTAppRemote`, behind a protocol so that :UnitTests: can replace it.
-  - Authorization uses `authorizeAndPlayURI` with the additional scopes `user-library-read`, `user-read-playback-state` and `user-modify-playback-state`.
+- :PlaybackConnection: asks for the additional scopes `user-library-read`, `user-read-playback-state` and `user-modify-playback-state`.
   - It controls playback only while :ChosenDevice: is this iPhone.
-  - `SPTAppRemote` is called on the main thread only.
 
 - :LikedSongs: are read from `GET https://api.spotify.com/v1/me/tracks?limit=50` with the access token as a bearer token, behind a protocol so that :UnitTests: can replace it.
   - Each entry of `items` holds the song in `track`, with `uri`, `name` and `artists[].name`. An entry whose `track` is null is skipped.
 
-- Another :Device: is controlled through the Spotify Web API at `https://api.spotify.com/v1`, with the access token as a bearer token, behind a protocol so that :UnitTests: can replace it.
-  - `GET /me/player/devices` lists `devices[]` with `id`, `name`, `type`, `is_restricted`, `supports_volume` and `volume_percent`. A device with a null `id` or a true `is_restricted` does not accept commands. A false `supports_volume` or a null `volume_percent` means the volume cannot be changed.
-  - `PUT /me/player` with body `{"device_ids": [id]}` moves playback. `play` is left out, which keeps music playing or paused.
-  - `PUT /me/player/play?device_id=<id>` with body `{"uris": [uri]}` plays a :Song:. Without a body it resumes.
-  - `PUT /me/player/pause?device_id=<id>` pauses.
-  - `PUT /me/player/volume?volume_percent=<0-100>&device_id=<id>` sets the volume.
-  - `GET /me/player` returns `device.id`, `device.supports_volume`, `device.volume_percent`, `is_playing` and `item` with `name` and `artists[].name`. Status 204 means nothing is playing.
-  - Any 2xx status is a success. Status 404 means the device is not available.
-  - Responses are never read from the local cache.
-
-- The only listed device whose `type` is `Smartphone` is this iPhone. If several are listed, each is another :Device:.
-
-- One main-actor observable model holds all app state. Views hold no logic.
-
 - The volume slider is bound to a model property by key path (`$model.property`), never through a `Binding` made from closures.
-
-- The access token is never logged.
-
-- :UnitTests: use XCTest, replace :PlaybackConnection: and the network with fakes, and never access the network.
 
 - :UnitTests: are executed via the run script [../test_scripts/run_unittests_swift.sh](../test_scripts/run_unittests_swift.sh).
 
-- In debug builds, if the environment variable `SPOTIFY_TEST_SERVER` holds a base URL, :TestServer: at that URL replaces the Spotify Web API and `SPTAppRemote`. Release builds contain none of this.
-
 ***test reqs***
 
-- :ConformanceTests: are XCTest UI tests in the Xcode project `SpotonifyConformanceTests.xcodeproj`, with one UI test target and a shared scheme, both named `SpotonifyConformanceTests`.
-  - The project has no app target. The tests launch the installed app by its bundle identifier `com.dusano.spotonify`.
+- The Xcode project of :ConformanceTests: is `SpotonifyConformanceTests.xcodeproj`, with the UI test target and the shared scheme both named `SpotonifyConformanceTests`.
+  - The bundle identifier of the app is `com.dusano.spotonify`.
 
-- :ConformanceTests: use the app only through its screen and through the requests it sends.
-
-- :ConformanceTests: run :TestServer: inside the test process on `127.0.0.1`, and pass its URL to the app in `SPOTIFY_TEST_SERVER`.
-  - Each test starts its own server and launches the app again.
-  - The server records every request, and keeps the devices, the volume of each, the active device and the loaded song.
-  - A test can make the server refuse access, act as if :SpotifyApp: is not installed, or refuse connections to it.
-  - A test can choose :LikedSongs:, and make the server answer the request for them with a delay or an error status.
-  - A test can make the server carry out and answer volume requests with a delay.
-  - The tests never access the internet.
+- :ConformanceTests: can choose :LikedSongs:, and make :TestServer: answer the request for them with a delay or an error status.
 
 - :ConformanceTests: are executed via the run script [../test_scripts/run_conformance_tests_swift.sh](../test_scripts/run_conformance_tests_swift.sh).
 

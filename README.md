@@ -2,7 +2,7 @@
 
 A minimal iPhone app that lists your 50 most recently liked songs and plays them on your iPhone or on another of your Spotify devices.
 
-The source of truth is the ***plain spec in [memento/spotonify.plain](memento/spotonify.plain). The Swift code is generated from it and is not committed.
+The source of truth is the ***plain spec in [memento/spotonify.plain](memento/spotonify.plain). What it could share with other Spotify apps is in [memento/template/spotify_ios_app.plain](memento/template/spotify_ios_app.plain). The Swift code is generated from it and is not committed.
 
 ## Requirements
 

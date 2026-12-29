@@ -1,0 +1,85 @@
+---
+description: What iPhone apps that control Spotify have in common.
+---
+
+***definitions***
+
+- :User: is a person with a Spotify Premium account.
+
+- :SpotifyApp: is the official Spotify app installed on the same iPhone. It plays all audio on this iPhone.
+
+- :Song: is a Spotify track.
+  - URI (required)
+  - Title (required)
+  - Artist names (required), joined with ", " for display
+
+- :Session: is the access granted by the :User:. It is held in memory only and starts absent.
+  - Access token (required)
+
+- :PlaybackConnection: is the live link used to control :SpotifyApp:. It is either connected or disconnected.
+
+- :Device: is something Spotify can play on. It is either this iPhone, named "This iPhone", or another device that Spotify lists for the :User:.
+  - ID (required to accept commands)
+  - Name (required)
+  - Volume from 0 to 100 (absent if it cannot be changed)
+
+- :TestServer: is a server that stands in for Spotify in :ConformanceTests:.
+  - It is described in [resources/test_server.md](resources/test_server.md).
+
+***implementation reqs***
+
+- :Implementation: should be in Swift, in Swift 5 language mode, with SwiftUI and a minimum deployment target of iOS 17.0.
+
+- :Implementation: is an Xcode project with an iPhone-only app target, a unit test target, and a shared scheme that runs the tests.
+  - The project file is written by hand with file-system-synchronized folders. No project generator is used.
+
+- :Implementation: uses the Swift package `https://github.com/spotify/ios-sdk` at exact version 5.0.1, product `SpotifyiOS`, and no other dependency.
+  - The app target links with `-ObjC`.
+
+- `Config.xcconfig` holds `SPOTIFY_CLIENT_ID`, which reaches the app through Info.plist.
+  - The value is the placeholder `YOUR_SPOTIFY_CLIENT_ID`, which counts as no client ID.
+
+- `Config.xcconfig` sets `DEVELOPMENT_TEAM` to an empty value, with automatic signing.
+
+- `Config.xcconfig` ends with `#include? "../Local.xcconfig"`, which overrides both values.
+  - `Local.xcconfig` is written by the developer and is never generated.
+
+- Info.plist lists `spotify` in `LSApplicationQueriesSchemes`.
+
+- :PlaybackConnection: uses `SPTAppRemote`, behind a protocol so that :UnitTests: can replace it.
+  - Authorization uses `authorizeAndPlayURI`.
+  - `SPTAppRemote` is called on the main thread only.
+
+- Another :Device: is controlled through the Spotify Web API at `https://api.spotify.com/v1`, with the access token as a bearer token, behind a protocol so that :UnitTests: can replace it.
+  - `GET /me/player/devices` lists `devices[]` with `id`, `name`, `type`, `is_restricted`, `supports_volume` and `volume_percent`. A device with a null `id` or a true `is_restricted` does not accept commands. A false `supports_volume` or a null `volume_percent` means the volume cannot be changed.
+  - `PUT /me/player` with body `{"device_ids": [id]}` moves playback. `play` is left out, which keeps music playing or paused.
+  - `PUT /me/player/play?device_id=<id>` with body `{"uris": [uri]}` plays a :Song:. Without a body it resumes.
+  - `PUT /me/player/pause?device_id=<id>` pauses.
+  - `PUT /me/player/volume?volume_percent=<0-100>&device_id=<id>` sets the volume.
+  - `GET /me/player` returns `device.id`, `device.supports_volume`, `device.volume_percent`, `is_playing` and `item` with `name` and `artists[].name`. Status 204 means nothing is playing.
+  - Any 2xx status is a success. Status 404 means the device is not available.
+  - Responses are never read from the local cache.
+
+- The only listed device whose `type` is `Smartphone` is this iPhone. If several are listed, each is another :Device:.
+
+- One main-actor observable model holds all app state. Views hold no logic.
+
+- The access token is never logged.
+
+- :UnitTests: use XCTest, replace :PlaybackConnection: and the network with fakes, and never access the network.
+
+- In debug builds, if the environment variable `SPOTIFY_TEST_SERVER` holds a base URL, :TestServer: at that URL replaces the Spotify Web API and `SPTAppRemote`. Release builds contain none of this.
+
+***test reqs***
+
+- :ConformanceTests: are XCTest UI tests in an Xcode project with one UI test target and a shared scheme.
+  - The project has no app target. The tests launch the installed app by its bundle identifier.
+
+- :ConformanceTests: use the app only through its screen and through the requests it sends.
+
+- :ConformanceTests: run :TestServer: inside the test process on `127.0.0.1`, and pass its URL to the app in `SPOTIFY_TEST_SERVER`.
+  - Each test starts its own server and launches the app again.
+  - The server records every request, and keeps the devices, the volume of each, the active device and the loaded song.
+  - A test can make the server refuse access, act as if :SpotifyApp: is not installed, or refuse connections to it.
+  - A test can make the server carry out and answer volume requests with a delay.
+  - The tests never access the internet.
