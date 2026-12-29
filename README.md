@@ -1,6 +1,6 @@
 # Spotonify
 
-A minimal iPhone app that lists your 50 most recently liked songs and plays them through the Spotify app.
+A minimal iPhone app that lists your 50 most recently liked songs and plays them on your iPhone or on another of your Spotify devices.
 
 The source of truth is the ***plain spec in [memento/spotonify.plain](memento/spotonify.plain). The Swift code is generated from it and is not committed.
 

@@ -1,12 +1,12 @@
 ---
-description: Minimal iPhone app that plays a liked song through the Spotify app.
+description: Minimal iPhone app that plays a liked song on this iPhone or on another Spotify device.
 ---
 
 ***definitions***
 
 - :User: is a person with a Spotify Premium account.
 
-- :SpotifyApp: is the official Spotify app installed on the same iPhone. It plays all audio.
+- :SpotifyApp: is the official Spotify app installed on the same iPhone. It plays all audio on this iPhone.
 
 - :Song: is a Spotify track.
   - URI (required)
@@ -20,7 +20,13 @@ description: Minimal iPhone app that plays a liked song through the Spotify app.
 
 - :PlaybackConnection: is the live link used to control :SpotifyApp:. It is either connected or disconnected.
 
-- :NowPlaying: is the :Song: loaded in :SpotifyApp: and whether it is paused.
+- :Device: is something Spotify can play on. It is either this iPhone, named "This iPhone", or another device that Spotify lists for the :User:.
+  - ID (required to accept commands)
+  - Name (required)
+
+- :ChosenDevice: is the :Device: that plays music. It is this iPhone at launch and whenever :Session: is removed, and is held in memory only.
+
+- :NowPlaying: is the :Song: loaded on :ChosenDevice: and whether it is paused.
 
 - :ConnectScreen: is the screen shown while :Session: is absent.
 
@@ -51,11 +57,23 @@ description: Minimal iPhone app that plays a liked song through the Spotify app.
   - Info.plist registers the URL scheme `spotonify` and lists `spotify` in `LSApplicationQueriesSchemes`.
 
 - :PlaybackConnection: uses `SPTAppRemote`, behind a protocol so that :UnitTests: can replace it.
-  - Authorization uses `authorizeAndPlayURI` with the additional scope `user-library-read`.
+  - Authorization uses `authorizeAndPlayURI` with the additional scopes `user-library-read`, `user-read-playback-state` and `user-modify-playback-state`.
+  - It controls playback only while :ChosenDevice: is this iPhone.
   - `SPTAppRemote` is called on the main thread only.
 
 - :LikedSongs: are read from `GET https://api.spotify.com/v1/me/tracks?limit=50` with the access token as a bearer token, behind a protocol so that :UnitTests: can replace it.
   - Each entry of `items` holds the song in `track`, with `uri`, `name` and `artists[].name`. An entry whose `track` is null is skipped.
+
+- Another :Device: is controlled through the Spotify Web API at `https://api.spotify.com/v1`, with the access token as a bearer token, behind a protocol so that :UnitTests: can replace it.
+  - `GET /me/player/devices` lists `devices[]` with `id`, `name`, `type` and `is_restricted`. A device with a null `id` or a true `is_restricted` does not accept commands.
+  - `PUT /me/player` with body `{"device_ids": [id]}` moves playback. `play` is left out, which keeps music playing or paused.
+  - `PUT /me/player/play?device_id=<id>` with body `{"uris": [uri]}` plays a :Song:. Without a body it resumes.
+  - `PUT /me/player/pause?device_id=<id>` pauses.
+  - `GET /me/player` returns `device.id`, `is_playing` and `item` with `name` and `artists[].name`. Status 204 means nothing is playing.
+  - Any 2xx status is a success. Status 404 means the device is not available.
+  - Responses are never read from the local cache.
+
+- The only listed device whose `type` is `Smartphone` is this iPhone. If several are listed, each is another :Device:.
 
 - One main-actor observable model holds all app state. Views hold no logic.
 
@@ -87,19 +105,35 @@ A :User: can tap "Connect Spotify" to approve access in :SpotifyApp:.
 - On any other failure, :MessageBanner: shows "Could not load your liked songs." and a "Retry" button is displayed.
 - "Retry" loads :LikedSongs: again.
 
+# choose-device
+A button at the bottom of :SongsScreen: displays the name of :ChosenDevice:. Tapping it opens a list with "This iPhone" first, then every other :Device:, with :ChosenDevice: marked.
+- The list is loaded each time it opens, with a progress indicator.
+- If loading fails, the list shows "Could not load your devices." and a "Retry" button.
+- A :Device: that does not accept commands is disabled.
+- If several smartphones are listed, "This iPhone" is left out of the list.
+- Tapping a :Device: closes the list and moves playback to it. Playing music keeps playing and paused music stays paused. The :Device: then becomes :ChosenDevice:.
+- If this iPhone is not listed by Spotify, tapping "This iPhone" makes it :ChosenDevice: without moving playback.
+- If this iPhone becomes :ChosenDevice: while :PlaybackConnection: is disconnected, :MessageBanner: shows "Spotify disconnected. Tap a song to reconnect."
+- If moving fails, :ChosenDevice: does not change and :MessageBanner: shows "Could not switch to" followed by the name in quotes and a full stop.
+- If the :Device: is not available, :MessageBanner: shows its name in quotes followed by "is not available. Choose another device."
+- If a response status is 401, the app behaves as in list-liked-songs.
+
 # play-song
-A :User: can tap a :Song: in :LikedSongs: to play it from the start in :SpotifyApp:.
-- If :PlaybackConnection: is disconnected, :SpotifyApp: opens, plays the :Song:, and returns to the app with a new :Session:, and :PlaybackConnection: connects again. :LikedSongs: stay displayed.
-- If :SpotifyApp: rejects the :Song:, :MessageBanner: shows "Could not play" followed by the title in quotes and a full stop.
+A :User: can tap a :Song: in :LikedSongs: to play it from the start on :ChosenDevice:.
+- On another :Device:, the :Song: plays without opening :SpotifyApp:. If the :Device: is not available or the response status is 401, the app behaves as in choose-device.
+- If :ChosenDevice: is this iPhone and :PlaybackConnection: is disconnected, :SpotifyApp: opens, plays the :Song:, and returns to the app with a new :Session:, and :PlaybackConnection: connects again. :LikedSongs: stay displayed.
+- If Spotify rejects the :Song:, :MessageBanner: shows "Could not play" followed by the title in quotes and a full stop.
 - Tapping a :Song: clears :MessageBanner:.
 
 # show-playback-bar
-A bar at the bottom of :SongsScreen: displays the title and artist of :NowPlaying: and a play/pause button while :PlaybackConnection: is connected.
+A bar at the bottom of :SongsScreen: displays the title and artist of :NowPlaying: and a play/pause button. If :ChosenDevice: is this iPhone, the bar is displayed only while :PlaybackConnection: is connected.
 - The button pauses a playing :Song: and resumes a paused one.
-- The bar follows changes made in :SpotifyApp: itself.
-- If :SpotifyApp: rejects a pause or resume, :MessageBanner: shows "Spotify did not respond."
+- On this iPhone, the bar follows changes made in :SpotifyApp: itself.
+- On another :Device:, the bar is refreshed every 5 seconds while the app is active. It is hidden if nothing is playing or playback has moved to a different device. A failed refresh leaves it unchanged.
+- If Spotify rejects a pause or resume, :MessageBanner: shows "Spotify did not respond." If the :Device: is not available or a response status is 401, the app behaves as in choose-device.
 
 # handle-connection-loss
 :PlaybackConnection: disconnects when the app enters the background, and connects again when the app becomes active if :Session: is present.
-- If connecting fails, or the connection drops while the app is active, the playback bar is hidden and :MessageBanner: shows "Spotify disconnected. Tap a song to reconnect."
+- While :ChosenDevice: is another :Device:, a failed or dropped connection changes nothing on the screen.
+- Otherwise, if connecting fails, or the connection drops while the app is active, the playback bar is hidden and :MessageBanner: shows "Spotify disconnected. Tap a song to reconnect."
 - Connecting successfully clears that message.
