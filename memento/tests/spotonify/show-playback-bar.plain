@@ -5,6 +5,19 @@ func_id: show-playback-bar
 
 ***conformance tests***
 
-> add conformance test scenarios here
+# show-loaded-song
+"One" by "First Artist" is playing on this iPhone. After connecting, the playback bar shows "One" and "First Artist" with a pause button.
+
+# pause-and-resume-on-this-iphone
+"One" is playing on this iPhone. Tapping the pause button sends :SpotifyApp: one request to pause, and the button becomes a play button. Tapping it again sends one request to resume, and it becomes a pause button.
+
+# pause-and-resume-on-device
+"One" is playing on "Kitchen". Tapping the pause button sends Spotify one request to pause "Kitchen", and the button becomes a play button. Tapping it again sends one request to resume "Kitchen", without naming a :Song:, and it becomes a pause button.
+
+# follow-changes-made-on-device
+"One" is playing on "Kitchen". "Kitchen" itself then changes to "Two" by "Second Artist" and pauses. Within 10 seconds the playback bar shows "Two" and "Second Artist" with a play button.
+
+# hide-bar-when-playback-moves-away
+"One" is playing on "Kitchen". Playback then moves to "Office" outside the app. Within 10 seconds the playback bar is hidden.
 
 ***acceptance tests***

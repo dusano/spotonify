@@ -5,6 +5,16 @@ func_id: play-song
 
 ***conformance tests***
 
-> add conformance test scenarios here
+# play-song-on-this-iphone
+"One" is playing on this iPhone. Tapping "Two" sends :SpotifyApp: exactly one request to play, for "Two". The playback bar shows "Two" with a pause button.
+
+# play-song-on-device
+After choosing "Kitchen", tapping "Two" sends Spotify exactly one request to play, for "Two" on "Kitchen", and sends :SpotifyApp: nothing. The playback bar shows "Two" with a pause button.
+
+# play-song-while-paused
+"One" is paused on this iPhone. After tapping "Two", the playback bar shows "Two" with a pause button.
+
+# play-songs-in-a-row
+After choosing "Kitchen", tapping "Two", "One" and "Two" sends Spotify three requests to play on "Kitchen", in that order. The playback bar shows "Two" with a pause button.
 
 ***acceptance tests***
