@@ -157,6 +157,7 @@ A bar at the bottom of :SongsScreen: displays the title and artist of :NowPlayin
 
 # change-volume
 A slider between the playback bar and the :ChosenDevice: button displays and sets the volume of :ChosenDevice:. It is hidden if :ChosenDevice: is this iPhone or its volume cannot be changed.
+- The volume in percent is 100 times the square of the slider position, rounded to a whole percent. The position runs from 0 at the left end to 1 at the right end, so a volume of 25 is in the middle.
 - The volume is sent once, when the :User: releases the slider.
 - The slider is refreshed together with the playback bar, but does not move while the :User: drags it.
 - If playback has moved to a different device or nothing is playing, the slider keeps the last known volume.

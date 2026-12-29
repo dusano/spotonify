@@ -6,16 +6,19 @@ func_id: change-volume
 ***conformance tests***
 
 # show-current-volume
-The volume of "Kitchen" is 40. No slider is displayed while this iPhone is chosen. After choosing "Kitchen", the slider shows 40%.
+The volume of "Kitchen" is 25. No slider is displayed while this iPhone is chosen. After choosing "Kitchen", the slider is in the middle.
 
 # change-volume-on-release
-The volume of "Kitchen" is 40. Dragging the slider to about 80% sends Spotify exactly one volume request, for "Kitchen", with a value from 70 to 90. The slider shows the value that was sent.
+The volume of "Kitchen" is 4. Dragging the slider to about the middle sends Spotify exactly one volume request, for "Kitchen", with a value from 16 to 36. The slider is at the position of the value that was sent.
+
+# set-low-volume
+The volume of "Kitchen" is 49. Dragging the slider to about 20% of its length sends Spotify a volume from 1 to 9 for "Kitchen".
 
 # change-volume-repeatedly
-Dragging the slider to about 80%, 30%, 60%, 20% and 70%, with more than 5 seconds between the third and the fourth, sends Spotify five volume requests for "Kitchen", each within 10 of its target. The slider shows the last value that was sent.
+Dragging the slider to about 80%, 30%, 60%, 20% and 70% of its length, with more than 5 seconds between the third and the fourth, sends Spotify five volume requests for "Kitchen", with values from 49 to 81, 4 to 16, 25 to 49, 1 to 9 and 36 to 64. The slider is at the position of the last value that was sent.
 
 # follow-volume-changed-elsewhere
-After the slider is dragged to about 80%, the volume of "Kitchen" is set to 20 on the device itself. Within 10 seconds the slider shows 20%.
+After the slider is dragged to about 80% of its length, the volume of "Kitchen" is set to 4 on the device itself. Within 10 seconds the slider is at 20% of its length.
 
 # hide-slider-on-this-iphone
 After choosing "Kitchen" and then "This iPhone", no slider is displayed.
